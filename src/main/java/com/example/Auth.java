@@ -5,32 +5,40 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HashMap;
 
 public class Auth {
-    private static final HashMap<String, User> users = new HashMap<>();
+    private final HashMap<String, User> users = new HashMap<>();
+    private final UserSession userSession;
 
-    public static void registerUser(String userName, String userPassword) {
+    public Auth(UserSession userSession) {
+        this.userSession = userSession;
+    }
+
+    public boolean registerUser(String userName, String userPassword) {
         if (users.containsKey(userName)) {
             System.err.println("Username with this name already exists.");
+            return false;
         }
         String password = hashPassword(userPassword);
         User newUser = new User(userName, password, 1000, UserRoles.CUSTOMER);
         users.put(userName, newUser);
-        System.out.println(users);
+        userSession.getNewSession(newUser);
+        return true;
     }
 
-    public static void loginUser(String login, String password) {
-        User user = users.get(login);
-        if (user == null) {
+    public boolean loginUser(String login, String password) {
+        User userLogin = users.get(login);
+        if (userLogin == null) {
             System.err.println("Username does not exist.");
-            return;
+            return false;
         }
 
         String hashedPassword = hashPassword(password);
-        if (!hashedPassword.equals(user.password())) {
+        if (!hashedPassword.equals(userLogin.password())) {
             System.err.println("Incorrect password.");
-            return;
+            return false;
         }
 
-        System.out.println("Login successful.");
+        userSession.getNewSession(userLogin);
+        return true;
     }
 
     private static String hashPassword(String password) {
@@ -42,8 +50,8 @@ public class Auth {
             String hashedPassword = hexToBytes(bytes);
 
             return hashedPassword;
-        } catch (NoSuchAlgorithmException de) {
-            System.err.println("couldn't make digest of partial content " + de);
+        } catch (NoSuchAlgorithmException e) {
+            System.err.println("couldn't make digest of partial content " + e);
         }
 
         return "";

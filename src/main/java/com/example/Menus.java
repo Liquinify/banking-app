@@ -1,0 +1,92 @@
+package com.example;
+
+import java.util.Scanner;
+
+public class Menus {
+    private final UserSession userSession;
+    private final Auth auth;
+    private static final Scanner appScanner = new Scanner(System.in);
+    private boolean isAppRunning = true;
+
+    public Menus(UserSession userSession, Auth auth) {
+        this.userSession = userSession;
+        this.auth = auth;
+    }
+
+    public void run() {
+        while (isAppRunning) {
+            mainMenu();
+        }
+    }
+
+    public void mainMenu() {
+        System.out.println("Banking app");
+        System.out.println("-------------------");
+        System.out.println("1. Register");
+        System.out.println("2. Login");
+        System.out.println("3. Exit");
+
+        switch (readOption()) {
+            case 1 -> registerUser();
+            case 2 -> loginUser();
+            case 3 -> isAppRunning = false;
+            default -> System.out.println("Invalid option, pick 1-3");
+        }
+    }
+
+    public void userMenu() {
+        if (userSession.getUserSession() == null) {
+            System.err.println("No user is currently logged in.");
+            return;
+        }
+
+        while (userSession.getUserSession() != null) {
+            User currentUser = userSession.getUserSession();
+            System.out.println("--------------------------------");
+            System.out.println("Welcome, " + currentUser.username());
+            System.out.println("Current balance: " + currentUser.balance());
+            System.out.println("--------------------------------");
+            System.out.println("1. Accounts");
+            System.out.println("2. Deposit");
+            System.out.println("3. Withdrawal");
+            System.out.println("4. Transfer Money");
+            System.out.println("5. Log out");
+
+            switch (readOption()) {
+                case 5 -> userSession.logoutUserSession();
+                case 1, 2, 3, 4 ->
+                        System.out.println("This option is not implemented yet.");
+                default -> System.out.println("Invalid option, pick 1-5");
+            }
+        }
+    }
+
+    private void registerUser() {
+        System.out.println("Enter new username:");
+        String username = appScanner.nextLine();
+        System.out.println("Enter new password:");
+        String password = appScanner.nextLine();
+        if (auth.registerUser(username, password)) {
+            userMenu();
+        }
+    }
+
+    private void loginUser() {
+        System.out.println("Enter username:");
+        String username = appScanner.nextLine();
+        System.out.println("Enter password:");
+        String password = appScanner.nextLine();
+        if (auth.loginUser(username, password)) {
+            userMenu();
+        }
+    }
+
+    private int readOption() {
+        String input = appScanner.nextLine();
+        try {
+            return Integer.parseInt(input);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+}

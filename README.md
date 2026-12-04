@@ -69,3 +69,16 @@ Build order
 - Fees and interest, then the generic repository (6, 8)
 - Concurrency (9)
 - Admin, config, and logging (10)# banking-app
+
+## Project structure
+
+The application follows the standard Maven source layout under `src/main/java` and
+groups classes by responsibility:
+
+- `com.example.banking` — application entry point
+- `com.example.banking.auth` — registration and login
+- `com.example.banking.model` — user data and roles
+- `com.example.banking.repository` — user storage
+- `com.example.banking.service` — banking transactions
+- `com.example.banking.session` — active user session
+- `com.example.banking.ui` — console menus

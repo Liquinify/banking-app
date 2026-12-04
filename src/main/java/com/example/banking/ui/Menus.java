@@ -1,16 +1,23 @@
-package com.example;
+package com.example.banking.ui;
 
 import java.util.Scanner;
+
+import com.example.banking.auth.Auth;
+import com.example.banking.model.User;
+import com.example.banking.service.Transactions;
+import com.example.banking.session.UserSession;
 
 public class Menus {
     private final UserSession userSession;
     private final Auth auth;
+    private final Transactions transactions;
     private static final Scanner appScanner = new Scanner(System.in);
     private boolean isAppRunning = true;
 
-    public Menus(UserSession userSession, Auth auth) {
+    public Menus(UserSession userSession, Auth auth, Transactions transactions) {
         this.userSession = userSession;
         this.auth = auth;
+        this.transactions = transactions;
     }
 
     public void run() {
@@ -53,9 +60,11 @@ public class Menus {
             System.out.println("5. Log out");
 
             switch (readOption()) {
+                case 1, 4 ->
+                System.out.println("This option is not implemented yet.");
+                case 2 -> transactions.depositBalance(readOption());
+                case 3 -> transactions.withdrawBalance(readOption());
                 case 5 -> userSession.logoutUserSession();
-                case 1, 2, 3, 4 ->
-                        System.out.println("This option is not implemented yet.");
                 default -> System.out.println("Invalid option, pick 1-5");
             }
         }

@@ -1,4 +1,4 @@
-package com.example;
+package com.example.banking.model;
 
 public enum UserRoles {
     CUSTOMER,

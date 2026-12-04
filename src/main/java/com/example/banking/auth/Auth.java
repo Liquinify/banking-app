@@ -1,31 +1,36 @@
-package com.example;
+package com.example.banking.auth;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.HashMap;
+
+import com.example.banking.model.User;
+import com.example.banking.model.UserRoles;
+import com.example.banking.repository.UserRepository;
+import com.example.banking.session.UserSession;
 
 public class Auth {
-    private final HashMap<String, User> users = new HashMap<>();
+    private final UserRepository users;
     private final UserSession userSession;
 
-    public Auth(UserSession userSession) {
+    public Auth(UserRepository users, UserSession userSession) {
+        this.users = users;
         this.userSession = userSession;
     }
 
     public boolean registerUser(String userName, String userPassword) {
-        if (users.containsKey(userName)) {
+        if (users.containsUser(userName)) {
             System.err.println("Username with this name already exists.");
             return false;
         }
         String password = hashPassword(userPassword);
         User newUser = new User(userName, password, 1000, UserRoles.CUSTOMER);
-        users.put(userName, newUser);
+        users.addNewUser(userName, newUser);
         userSession.getNewSession(newUser);
         return true;
     }
 
     public boolean loginUser(String login, String password) {
-        User userLogin = users.get(login);
+        User userLogin = users.getUser(login);
         if (userLogin == null) {
             System.err.println("Username does not exist.");
             return false;

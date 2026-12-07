@@ -1,5 +1,7 @@
 package com.example.banking.ui;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.Scanner;
 
@@ -38,7 +40,7 @@ public class Menus {
         System.out.println("2. Login");
         System.out.println("3. Exit");
 
-        switch (readOption()) {
+        switch (readIntOption()) {
             case 1 -> registerUser();
             case 2 -> loginUser();
             case 3 -> isAppRunning = false;
@@ -64,11 +66,11 @@ public class Menus {
             System.out.println("4. Transfer Money");
             System.out.println("5. Log out");
 
-            switch (readOption()) {
+            switch (readIntOption()) {
                 case 1 ->
                 System.out.println("This option is not implemented yet.");
-                case 2 -> transactions.depositBalance(readOption());
-                case 3 -> transactions.withdrawBalance(readOption());
+                case 2 -> transactions.depositBalance(readBigDecimalOption());
+                case 3 -> transactions.withdrawBalance(readBigDecimalOption());
                 case 4 -> selectUser();
                 case 5 -> userSession.logoutUserSession();
                 default -> System.out.println("Invalid option, pick 1-5");
@@ -108,7 +110,7 @@ public class Menus {
             System.out.println((i + 1) + ". " + usernames.get(i));
         }
 
-        int selectedPosition = readOption();
+        int selectedPosition = readIntOption();
         if (selectedPosition < 1 || selectedPosition > usernames.size()) {
             System.out.println("Invalid user selection.");
             return;
@@ -116,15 +118,33 @@ public class Menus {
 
         System.out.println("Enter the amount: ");
         String selectedUsername = usernames.get(selectedPosition - 1);
-        transactions.transferBalance(readOption(), selectedUsername);
+        transactions.transferBalance(readBigDecimalOption(), selectedUsername);
     }
 
-    private int readOption() {
+    private int readIntOption() {
         String input = appScanner.nextLine();
         try {
             return Integer.parseInt(input);
         } catch (NumberFormatException e) {
             return -1;
+        }
+    }
+
+    private BigDecimal readBigDecimalOption() {
+        while (true) {
+            String input = appScanner.nextLine();
+
+            try {
+
+                if (!input.matches("\\d+(\\.\\d{1,2})?")) {
+                    System.out.println("Enter an amount with at most two decimal places.");
+                    continue;
+                }
+                
+                return new BigDecimal(input).setScale(2, RoundingMode.HALF_EVEN);
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid amount, for example 12.50:");
+            }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.example.banking.auth;
 
+import java.math.BigDecimal;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
@@ -23,7 +24,7 @@ public class Auth {
             return false;
         }
         String password = hashPassword(userPassword);
-        User newUser = new User(userName, password, 1000, UserRoles.CUSTOMER);
+        User newUser = new User(userName, password, new BigDecimal("1000.00"), UserRoles.CUSTOMER);
         users.addNewUser(userName, newUser);
         userSession.getNewSession(newUser);
         return true;

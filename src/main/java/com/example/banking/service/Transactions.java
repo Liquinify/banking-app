@@ -3,6 +3,8 @@ package com.example.banking.service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+import com.example.banking.exceptions.InsufficientFundsException;
+import com.example.banking.exceptions.InvalidAmountException;
 import com.example.banking.model.User;
 import com.example.banking.repository.UserRepository;
 import com.example.banking.session.UserSession;
@@ -16,12 +18,11 @@ public class Transactions {
         this.userSession = userSession;
     }
 
-    public boolean depositBalance(BigDecimal depositedBalance) {
+    public void depositBalance(BigDecimal depositedBalance) {
         User currentUser = userSession.getUserSession();
 
         if (depositedBalance.compareTo(BigDecimal.ZERO) <= 0) {
-            System.out.println("Deposit amount must be positive and bigger than 0.");
-            return false;
+            throw new InvalidAmountException("Deposit amount must be greater than zero.");
         }
 
         User updatedUser = new User(
@@ -32,20 +33,16 @@ public class Transactions {
         );
         users.updateUserData(currentUser.username(), updatedUser);
         userSession.getNewSession(updatedUser);
-
-        return true;
     }
 
-    public boolean withdrawBalance(BigDecimal withdrawnBalance) {
+    public void withdrawBalance(BigDecimal withdrawnBalance) {
         User currentUser = userSession.getUserSession();
         if (currentUser.balance().compareTo(withdrawnBalance) < 0) {
-            System.out.println("Insufficient balance.");
-            return false;
+            throw new InsufficientFundsException("Insufficient balance.");
         }
 
         if (withdrawnBalance.compareTo(BigDecimal.ZERO) <= 0) {
-            System.out.println("Withdrawal amount must be positive and bigger than 0.");
-            return false;
+            throw new InvalidAmountException("Withdrawal amount must be greater than zero.");
         }
 
         User updatedUser = new User(
@@ -56,13 +53,20 @@ public class Transactions {
         );
         users.updateUserData(currentUser.username(), updatedUser);
         userSession.getNewSession(updatedUser);
-
-        return true;
     }
 
-    public boolean transferBalance(BigDecimal transferedBalance, String receivedUsername) {
+    public void transferBalance(BigDecimal transferedBalance, String receivedUsername) {
         User currentUser = userSession.getUserSession();
         User receivedUser = users.getUser(receivedUsername);
+
+        if (currentUser.balance().compareTo(transferedBalance) < 0) {
+            throw new InsufficientFundsException("Insufficient balance.");
+        }
+
+        if (transferedBalance.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidAmountException("Deposit amount must be greater than zero.");
+        }
+
         User updatedUser = new User(
             currentUser.username(),
             currentUser.password(),
@@ -78,7 +82,5 @@ public class Transactions {
         users.updateUserData(currentUser.username(), updatedUser);
         users.updateUserData(receivedUsername, updatedReceivedUser);
         userSession.getNewSession(updatedUser);
-
-        return true;
     }
 }

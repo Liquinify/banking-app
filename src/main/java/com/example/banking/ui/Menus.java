@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Scanner;
 
 import com.example.banking.auth.Auth;
+import com.example.banking.exceptions.InsufficientFundsException;
+import com.example.banking.exceptions.InvalidAmountException;
 import com.example.banking.model.User;
 import com.example.banking.repository.UserRepository;
 import com.example.banking.service.Transactions;
@@ -58,7 +60,7 @@ public class Menus {
             User currentUser = userSession.getUserSession();
             System.out.println("--------------------------------");
             System.out.println("Welcome, " + currentUser.username());
-            System.out.println("Current balance: " + currentUser.balance());
+            System.out.println("Current balance on all accounts: " + currentUser.balance());
             System.out.println("--------------------------------");
             System.out.println("1. Accounts");
             System.out.println("2. Deposit");
@@ -69,9 +71,9 @@ public class Menus {
             switch (readIntOption()) {
                 case 1 ->
                 System.out.println("This option is not implemented yet.");
-                case 2 -> transactions.depositBalance(readBigDecimalOption());
-                case 3 -> transactions.withdrawBalance(readBigDecimalOption());
-                case 4 -> selectUser();
+                case 2 -> handleDeposit();
+                case 3 -> handleWithdrawal();
+                case 4 -> handleTransfer();
                 case 5 -> userSession.logoutUserSession();
                 default -> System.out.println("Invalid option, pick 1-5");
             }
@@ -83,6 +85,7 @@ public class Menus {
         String username = appScanner.nextLine();
         System.out.println("Enter new password:");
         String password = appScanner.nextLine();
+
         if (auth.registerUser(username, password)) {
             userMenu();
         }
@@ -98,7 +101,7 @@ public class Menus {
         }
     }
 
-    private void selectUser() {
+    private void handleTransfer() {
         List<String> usernames = userRepository.getUsernames().stream().filter(user -> !user.contains(userSession.getUserSession().username())).toList();
         if (usernames.isEmpty()) {
             System.out.println("There are no users to select.");
@@ -118,7 +121,31 @@ public class Menus {
 
         System.out.println("Enter the amount: ");
         String selectedUsername = usernames.get(selectedPosition - 1);
-        transactions.transferBalance(readBigDecimalOption(), selectedUsername);
+
+        try {
+            transactions.transferBalance(readBigDecimalOption(), selectedUsername);
+        } catch (InvalidAmountException | InsufficientFundsException e) {
+            System.out.println(e.getMessage());
+        }
+
+    }
+
+    private void handleDeposit() {
+        System.out.println("Enter the amount to deposit:");
+        try {
+            transactions.depositBalance(readBigDecimalOption());
+        } catch (InvalidAmountException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private void handleWithdrawal() {
+        System.out.println("Enter the amount to withdraw:");
+        try {
+            transactions.withdrawBalance(readBigDecimalOption());
+        } catch (InvalidAmountException | InsufficientFundsException e) {
+            System.out.println(e.getMessage());
+        }
     }
 
     private int readIntOption() {
@@ -133,14 +160,12 @@ public class Menus {
     private BigDecimal readBigDecimalOption() {
         while (true) {
             String input = appScanner.nextLine();
-
             try {
-
                 if (!input.matches("\\d+(\\.\\d{1,2})?")) {
                     System.out.println("Enter an amount with at most two decimal places.");
                     continue;
                 }
-                
+
                 return new BigDecimal(input).setScale(2, RoundingMode.HALF_EVEN);
             } catch (NumberFormatException e) {
                 System.out.println("Please enter a valid amount, for example 12.50:");

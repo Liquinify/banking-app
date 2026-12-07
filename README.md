@@ -6,7 +6,7 @@ Covers: classes, constructors, encapsulation, enums, String/StringBuilder, stati
 
 2. Account types
 
-Abstract Account with SavingsAccount, CheckingAccount (overdraft limit).
+Abstract Account with SavingsAccount, CheckingAccount(overdraft limit).
 Interfaces: InterestBearing, Withdrawable.
 Covers: inheritance, abstract classes, interfaces (including default methods), polymorphism, method overriding/overloading, instanceof with pattern matching.
 
@@ -70,15 +70,3 @@ Build order
 - Concurrency (9)
 - Admin, config, and logging (10)# banking-app
 
-## Project structure
-
-The application follows the standard Maven source layout under `src/main/java` and
-groups classes by responsibility:
-
-- `com.example.banking` — application entry point
-- `com.example.banking.auth` — registration and login
-- `com.example.banking.model` — user data and roles
-- `com.example.banking.repository` — user storage
-- `com.example.banking.service` — banking transactions
-- `com.example.banking.session` — active user session
-- `com.example.banking.ui` — console menus

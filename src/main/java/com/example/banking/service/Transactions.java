@@ -22,10 +22,10 @@ public class Transactions {
         }
 
         User updatedUser = new User(
-                currentUser.username(),
-                currentUser.password(),
-                currentUser.balance() + depositedBalance,
-                currentUser.userRole()
+            currentUser.username(),
+            currentUser.password(),
+            currentUser.balance() + depositedBalance,
+            currentUser.userRole()
         );
         users.updateUserData(currentUser.username(), updatedUser);
         userSession.getNewSession(updatedUser);
@@ -46,12 +46,34 @@ public class Transactions {
         }
 
         User updatedUser = new User(
-                currentUser.username(),
-                currentUser.password(),
-                currentUser.balance() - withdrawnBalance,
-                currentUser.userRole()
+            currentUser.username(),
+            currentUser.password(),
+            currentUser.balance() - withdrawnBalance,
+            currentUser.userRole()
         );
         users.updateUserData(currentUser.username(), updatedUser);
+        userSession.getNewSession(updatedUser);
+
+        return true;
+    }
+
+    public boolean transferBalance(int transferedBalance, String receivedUsername) {
+        User currentUser = userSession.getUserSession();
+        User receivedUser = users.getUser(receivedUsername);
+        User updatedUser = new User(
+            currentUser.username(),
+            currentUser.password(),
+            currentUser.balance() - transferedBalance,
+            currentUser.userRole()
+        );
+        User updatedReceivedUser = new User(
+            receivedUser.username(),
+            receivedUser.password(),
+            receivedUser.balance() + transferedBalance,
+            receivedUser.userRole()
+        );
+        users.updateUserData(currentUser.username(), updatedUser);
+        users.updateUserData(receivedUsername, updatedReceivedUser);
         userSession.getNewSession(updatedUser);
 
         return true;

@@ -1,9 +1,11 @@
 package com.example.banking.ui;
 
+import java.util.List;
 import java.util.Scanner;
 
 import com.example.banking.auth.Auth;
 import com.example.banking.model.User;
+import com.example.banking.repository.UserRepository;
 import com.example.banking.service.Transactions;
 import com.example.banking.session.UserSession;
 
@@ -11,13 +13,16 @@ public class Menus {
     private final UserSession userSession;
     private final Auth auth;
     private final Transactions transactions;
+    private final UserRepository userRepository;
+
     private static final Scanner appScanner = new Scanner(System.in);
     private boolean isAppRunning = true;
 
-    public Menus(UserSession userSession, Auth auth, Transactions transactions) {
+    public Menus(UserSession userSession, Auth auth, Transactions transactions, UserRepository userRepository) {
         this.userSession = userSession;
         this.auth = auth;
         this.transactions = transactions;
+        this.userRepository = userRepository;
     }
 
     public void run() {
@@ -60,10 +65,11 @@ public class Menus {
             System.out.println("5. Log out");
 
             switch (readOption()) {
-                case 1, 4 ->
+                case 1 ->
                 System.out.println("This option is not implemented yet.");
                 case 2 -> transactions.depositBalance(readOption());
                 case 3 -> transactions.withdrawBalance(readOption());
+                case 4 -> selectUser();
                 case 5 -> userSession.logoutUserSession();
                 default -> System.out.println("Invalid option, pick 1-5");
             }
@@ -88,6 +94,29 @@ public class Menus {
         if (auth.loginUser(username, password)) {
             userMenu();
         }
+    }
+
+    private void selectUser() {
+        List<String> usernames = userRepository.getUsernames().stream().filter(user -> !user.contains(userSession.getUserSession().username())).toList();
+        if (usernames.isEmpty()) {
+            System.out.println("There are no users to select.");
+            return;
+        }
+
+        System.out.println("Select a user to make transfer to:");
+        for (int i = 0; i < usernames.size(); i++) {
+            System.out.println((i + 1) + ". " + usernames.get(i));
+        }
+
+        int selectedPosition = readOption();
+        if (selectedPosition < 1 || selectedPosition > usernames.size()) {
+            System.out.println("Invalid user selection.");
+            return;
+        }
+
+        System.out.println("Enter the amount: ");
+        String selectedUsername = usernames.get(selectedPosition - 1);
+        transactions.transferBalance(readOption(), selectedUsername);
     }
 
     private int readOption() {

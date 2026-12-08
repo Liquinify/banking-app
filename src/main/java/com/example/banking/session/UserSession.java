@@ -1,6 +1,6 @@
 package com.example.banking.session;
 
-import com.example.banking.model.User;
+import com.example.banking.model.Users.User;
 
 public class UserSession {
     private User userSession;

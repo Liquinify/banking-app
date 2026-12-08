@@ -1,11 +1,11 @@
 package com.example.banking.auth;
 
-import java.math.BigDecimal;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-import com.example.banking.model.User;
-import com.example.banking.model.UserRoles;
+import com.example.banking.model.Accounts.Account;
+import com.example.banking.model.Users.User;
+import com.example.banking.model.Users.UserRoles;
 import com.example.banking.repository.UserRepository;
 import com.example.banking.session.UserSession;
 
@@ -18,13 +18,13 @@ public class Auth {
         this.userSession = userSession;
     }
 
-    public boolean registerUser(String userName, String userPassword) {
+    public boolean registerUser(String userName, String userPassword, Account account) {
         if (users.containsUser(userName)) {
             System.err.println("Username with this name already exists.");
             return false;
         }
         String password = hashPassword(userPassword);
-        User newUser = new User(userName, password, new BigDecimal("1000.00"), UserRoles.CUSTOMER);
+        User newUser = new User(userName, password, account, UserRoles.CUSTOMER);
         users.addNewUser(userName, newUser);
         userSession.getNewSession(newUser);
         return true;

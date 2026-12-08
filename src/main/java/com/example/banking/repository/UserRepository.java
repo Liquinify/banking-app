@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.example.banking.model.User;
+import com.example.banking.model.Users.User;
 
 public class UserRepository {
     private final Map<String, User> userList = new LinkedHashMap<>();

@@ -8,7 +8,11 @@ import java.util.Scanner;
 import com.example.banking.auth.Auth;
 import com.example.banking.exceptions.InsufficientFundsException;
 import com.example.banking.exceptions.InvalidAmountException;
-import com.example.banking.model.User;
+import com.example.banking.interfaces.InterestBearing;
+import com.example.banking.model.Accounts.Account;
+import com.example.banking.model.Accounts.CheckingAccount;
+import com.example.banking.model.Accounts.SavingsAccount;
+import com.example.banking.model.Users.User;
 import com.example.banking.repository.UserRepository;
 import com.example.banking.service.Transactions;
 import com.example.banking.session.UserSession;
@@ -60,17 +64,16 @@ public class Menus {
             User currentUser = userSession.getUserSession();
             System.out.println("--------------------------------");
             System.out.println("Welcome, " + currentUser.username());
-            System.out.println("Current balance on all accounts: " + currentUser.balance());
+            System.out.println("Current account balance: " + currentUser.account().balance());
             System.out.println("--------------------------------");
-            System.out.println("1. Accounts");
+            System.out.println("1. Account Info");
             System.out.println("2. Deposit");
             System.out.println("3. Withdrawal");
             System.out.println("4. Transfer Money");
             System.out.println("5. Log out");
 
             switch (readIntOption()) {
-                case 1 ->
-                System.out.println("This option is not implemented yet.");
+                case 1 -> showAccountDetails(currentUser.account());
                 case 2 -> handleDeposit();
                 case 3 -> handleWithdrawal();
                 case 4 -> handleTransfer();
@@ -86,8 +89,33 @@ public class Menus {
         System.out.println("Enter new password:");
         String password = appScanner.nextLine();
 
-        if (auth.registerUser(username, password)) {
+        Account account = createAccount();
+        if (account != null && auth.registerUser(username, password, account)) {
             userMenu();
+        }
+    }
+
+    private Account createAccount() {
+        System.out.println("Choose account type:");
+        System.out.println("1. Savings account");
+        System.out.println("2. Checking account");
+
+        return switch (readIntOption()) {
+            case 1 -> new SavingsAccount(new BigDecimal("1000.00"), new BigDecimal("0.02"));
+            case 2 -> new CheckingAccount(new BigDecimal("1000.00"), new BigDecimal("500.00"));
+            default -> {
+                System.out.println("Invalid account type.");
+                yield null;
+            }
+        };
+    }
+
+    private void showAccountDetails(Account account) {
+        System.out.println("Account type: " + account.getClass().getSimpleName());
+        System.out.println("Balance: " + account.balance());
+        if (account instanceof InterestBearing interestBearing) {
+            System.out.println("Interest rate: " + interestBearing.interestRate());
+            System.out.println("Estimated interest: " + interestBearing.calculateInterest());
         }
     }
 
@@ -102,7 +130,9 @@ public class Menus {
     }
 
     private void handleTransfer() {
-        List<String> usernames = userRepository.getUsernames().stream().filter(user -> !user.contains(userSession.getUserSession().username())).toList();
+        List<String> usernames = userRepository.getUsernames().stream()
+                .filter(username -> !username.equals(userSession.getUserSession().username()))
+                .toList();
         if (usernames.isEmpty()) {
             System.out.println("There are no users to select.");
             return;
@@ -124,10 +154,9 @@ public class Menus {
 
         try {
             transactions.transferBalance(readBigDecimalOption(), selectedUsername);
-        } catch (InvalidAmountException | InsufficientFundsException e) {
+        } catch (InvalidAmountException | IllegalArgumentException | InsufficientFundsException e) {
             System.out.println(e.getMessage());
         }
-
     }
 
     private void handleDeposit() {
